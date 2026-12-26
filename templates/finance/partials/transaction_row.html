@@ -1,0 +1,33 @@
+{% load jalali_tags %}
+<div id="tx-{{ tx.id }}" class="group py-3 flex items-center justify-between text-xs">
+    <div class="flex items-center gap-3">
+        <div class="p-2 rounded-xl {% if tx.type == 'income' %}bg-emerald-500/10 text-emerald-500{% else %}bg-rose-500/10 text-rose-500{% endif %}">
+            {% if tx.type == 'income' %}
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7l10 10m0 0V7m0 10H7"/></svg>
+            {% else %}
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+            {% endif %}
+        </div>
+        <div>
+            <div class="font-semibold text-zinc-900 dark:text-zinc-100">{{ tx.description|default:tx.get_type_display }}</div>
+            <div class="text-[11px] text-zinc-400 flex items-center gap-2 mt-0.5">
+                {% if tx.category %}<span>{{ tx.category.name }}</span><span>•</span>{% endif %}
+                <span>{{ tx.date|to_jalali_date }}</span>
+                {% if tx.payment_account %}<span>•</span><span>{{ tx.payment_account.name }}</span>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="flex items-center gap-3">
+        <span class="font-bold text-sm {% if tx.type == 'income' %}text-emerald-600 dark:text-emerald-400{% else %}text-zinc-900 dark:text-zinc-100{% endif %}">
+            {% if tx.type == 'income' %}+{% else %}-{% endif %}{{ tx.amount|currency_format }} {{ current_currency }}
+        </span>
+        <button hx-post="{% url 'finance:delete_transaction' tx.id %}"
+                hx-target="#tx-{{ tx.id }}"
+                hx-swap="outerHTML swap:200ms"
+                hx-confirm="آیا از حذف این تراکنش اطمینان دارید؟"
+                class="opacity-0 group-hover:opacity-100 p-1.5 text-zinc-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
+                title="حذف تراکنش">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+    </div>
+</div>

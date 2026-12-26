@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load jalali_tags %}
+
+{% block title %}مدیریت وظایف — Pulse v2{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">مدیریت وظایف و اهداف</h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                سازماندهی، اولویت‌بندی و پیگیری وظایف با سرعت بالا و به‌روزرسانی زنده.
+            </p>
+        </div>
+        <button @click="quickAddOpen = true; quickAddType = 'task'"
+                class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+            <span>وظیفه جدید</span>
+        </button>
+    </div>
+
+    <!-- Filters & Sub-navigation Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-3 p-2 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/70 dark:border-zinc-800 shadow-sm">
+        <div class="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800/80 p-1 rounded-xl text-xs font-semibold">
+            <a href="{% url 'tasks:tasks' %}?tab=today"
+               hx-get="{% url 'tasks:tasks' %}?tab=today"
+               hx-target="#tasks-container"
+               hx-push-url="true"
+               class="px-3 py-1.5 rounded-lg transition {% if current_tab == 'today' %}bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm{% else %}text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200{% endif %}">
+                امروز
+            </a>
+            <a href="{% url 'tasks:tasks' %}?tab=week"
+               hx-get="{% url 'tasks:tasks' %}?tab=week"
+               hx-target="#tasks-container"
+               hx-push-url="true"
+               class="px-3 py-1.5 rounded-lg transition {% if current_tab == 'week' %}bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm{% else %}text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200{% endif %}">
+                این هفته
+            </a>
+            <a href="{% url 'tasks:tasks' %}?tab=overdue"
+               hx-get="{% url 'tasks:tasks' %}?tab=overdue"
+               hx-target="#tasks-container"
+               hx-push-url="true"
+               class="px-3 py-1.5 rounded-lg transition {% if current_tab == 'overdue' %}bg-white dark:bg-zinc-700 text-rose-500 font-bold shadow-sm{% else %}text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200{% endif %}">
+                معوقه
+            </a>
+            <a href="{% url 'tasks:tasks' %}?tab=completed"
+               hx-get="{% url 'tasks:tasks' %}?tab=completed"
+               hx-target="#tasks-container"
+               hx-push-url="true"
+               class="px-3 py-1.5 rounded-lg transition {% if current_tab == 'completed' %}bg-white dark:bg-zinc-700 text-emerald-500 font-bold shadow-sm{% else %}text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200{% endif %}">
+                تکمیل‌شده
+            </a>
+            <a href="{% url 'tasks:tasks' %}?tab=all"
+               hx-get="{% url 'tasks:tasks' %}?tab=all"
+               hx-target="#tasks-container"
+               hx-push-url="true"
+               class="px-3 py-1.5 rounded-lg transition {% if current_tab == 'all' %}bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm{% else %}text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200{% endif %}">
+                همه
+            </a>
+        </div>
+
+        <!-- Dropdowns for Priority & Category -->
+        <div class="flex items-center gap-2">
+            <select name="priority"
+                    hx-get="{% url 'tasks:tasks' %}"
+                    hx-target="#tasks-container"
+                    hx-include="[name='category'], [name='tab']"
+                    class="px-3 py-1.5 text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl outline-none font-medium">
+                <option value="">همه اولویت‌ها</option>
+                <option value="urgent" {% if current_priority == 'urgent' %}selected{% endif %}>فوری</option>
+                <option value="high" {% if current_priority == 'high' %}selected{% endif %}>زیاد</option>
+                <option value="medium" {% if current_priority == 'medium' %}selected{% endif %}>متوسط</option>
+                <option value="low" {% if current_priority == 'low' %}selected{% endif %}>کم</option>
+            </select>
+
+            <select name="category"
+                    hx-get="{% url 'tasks:tasks' %}"
+                    hx-target="#tasks-container"
+                    hx-include="[name='priority'], [name='tab']"
+                    class="px-3 py-1.5 text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl outline-none font-medium">
+                <option value="">همه دسته‌ها</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if current_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <!-- Tasks List Container -->
+    {% include 'tasks/partials/task_list.html' with tasks=tasks %}
+</div>
+{% endblock %}

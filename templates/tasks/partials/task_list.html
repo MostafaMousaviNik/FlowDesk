@@ -1,0 +1,12 @@
+{% load jalali_tags %}
+<div id="tasks-container" class="space-y-2">
+    {% if tasks %}
+        {% for task in tasks %}
+            {% include 'tasks/partials/task_row.html' with task=task %}
+        {% endfor %}
+    {% else %}
+        <div class="p-8 text-center bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 rounded-2xl text-xs text-zinc-400">
+            ✨ هیچ وظیفه‌ای در این دسته‌بندی وجود ندارد.
+        </div>
+    {% endif %}
+</div>

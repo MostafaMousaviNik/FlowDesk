@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load jalali_tags %}
+
+{% block title %}مدیریت مالی شخصی — Pulse v2{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">مدیریت مالی و جریان وجوه</h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                ثبت سریع دخل و خرج، تفکیک دسته‌بندی‌ها و مشاهده تراز ماهانه بدون پیچیدگی‌های حسابداری.
+            </p>
+        </div>
+        <div class="flex items-center gap-2">
+            <button @click="quickAddOpen = true; quickAddType = 'income'"
+                    class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                <span>ثبت درآمد</span>
+            </button>
+            <button @click="quickAddOpen = true; quickAddType = 'expense'"
+                    class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                <span>ثبت هزینه</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Monthly Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 shadow-sm">
+            <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">کل درآمد این ماه</span>
+            <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">
+                +{{ month_income|currency_format }} {{ current_currency }}
+            </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 shadow-sm">
+            <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">کل مخارج این ماه</span>
+            <div class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-2">
+                -{{ month_expense|currency_format }} {{ current_currency }}
+            </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 shadow-sm">
+            <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">پس‌انداز و تراز خالص</span>
+            <div class="text-2xl font-bold {% if net_savings >= 0 %}text-indigo-600 dark:text-indigo-400{% else %}text-rose-600 dark:text-rose-400{% endif %} mt-2">
+                {% if net_savings >= 0 %}+{% endif %}{{ net_savings|currency_format }} {{ current_currency }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Breakdown Bars -->
+    {% if category_breakdown %}
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="font-bold text-sm text-zinc-900 dark:text-white">تفکیک مخارج بر اساس دسته‌بندی</h3>
+        <div class="space-y-3">
+            {% for cat in category_breakdown %}
+            <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-medium">
+                    <span class="text-zinc-700 dark:text-zinc-300">{{ cat.name }}</span>
+                    <span class="text-zinc-500">{{ cat.total|currency_format }} {{ current_currency }} ({{ cat.percentage|to_persian_num }}٪)</span>
+                </div>
+                <div class="w-full bg-zinc-100 dark:bg-zinc-800 h-2 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-500"
+                         style="width: {{ cat.percentage }}%; background-color: {{ cat.color }};"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Transactions Ledger -->
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-zinc-900 dark:text-white">ریز تراکنش‌ها</h3>
+            <div class="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl text-xs font-semibold">
+                <a href="{% url 'finance:overview' %}"
+                   hx-get="{% url 'finance:overview' %}"
+                   hx-target="#transactions-container"
+                   class="px-3 py-1 rounded-lg transition {% if current_type == 'all' %}bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm{% else %}text-zinc-400 hover:text-zinc-700{% endif %}">
+                    همه
+                </a>
+                <a href="{% url 'finance:overview' %}?type=expense"
+                   hx-get="{% url 'finance:overview' %}?type=expense"
+                   hx-target="#transactions-container"
+                   class="px-3 py-1 rounded-lg transition {% if current_type == 'expense' %}bg-rose-500 text-white shadow-sm{% else %}text-zinc-400 hover:text-zinc-700{% endif %}">
+                    هزینه‌ها
+                </a>
+                <a href="{% url 'finance:overview' %}?type=income"
+                   hx-get="{% url 'finance:overview' %}?type=income"
+                   hx-target="#transactions-container"
+                   class="px-3 py-1 rounded-lg transition {% if current_type == 'income' %}bg-emerald-500 text-white shadow-sm{% else %}text-zinc-400 hover:text-zinc-700{% endif %}">
+                    درآمدها
+                </a>
+            </div>
+        </div>
+
+        {% include 'finance/partials/transaction_list.html' with transactions=transactions %}
+    </div>
+</div>
+{% endblock %}

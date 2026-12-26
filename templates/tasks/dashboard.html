@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load jalali_tags %}
+
+{% block title %}داشبورد اصلی — Pulse v2{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6 md:space-y-8">
+    <!-- Header Greeting & Action Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                درود، {{ request.user.get_full_name|default:request.user.username }}!
+            </h2>
+            <p class="text-xs md:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+                خلاصه وضعیت وظایف، برنامه‌های امروز و گردش مالی جاری شما.
+            </p>
+        </div>
+        <div class="flex items-center gap-2">
+            <button @click="quickAddOpen = true; quickAddType = 'task'"
+                    class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                <span>وظیفه جدید</span>
+            </button>
+            <button @click="quickAddOpen = true; quickAddType = 'expense'"
+                    class="px-3.5 py-2 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>ثبت هزینه</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Key Metrics Bento Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+        <!-- 1. Today's Tasks -->
+        <div class="p-4 md:p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 shadow-sm space-y-3">
+            <div class="flex justify-between items-center text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                <span>برنامه‌های امروز</span>
+                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <div class="flex items-baseline gap-2">
+                <span class="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-white">
+                    {{ completed_today_count|to_persian_num }}
+                    <span class="text-base text-zinc-400 font-normal">/{{ total_today_count|to_persian_num }}</span>
+                </span>
+                <span class="text-xs text-zinc-500">انجام‌شده</span>
+            </div>
+            <div class="text-[11px] text-zinc-400">
+                {% if overdue_count > 0 %}
+                <span class="text-rose-500 font-medium">⚠️ {{ overdue_count|to_persian_num }} کار معوقه</span>
+                {% else %}
+                <span class="text-emerald-500">✓ همه کارها سر وقت</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 2. Today's Spending -->
+        <div class="p-4 md:p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 shadow-sm space-y-3">
+            <div class="flex justify-between items-center text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                <span>مخارج امروز</span>
+                <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="flex items-baseline gap-1">
+                <span class="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-white">
+                    {{ today_expenses|currency_format }}
+                </span>
+                <span class="text-xs text-zinc-400 font-normal">{{ current_currency }}</span>
+            </div>
+            <div class="text-[11px] text-zinc-400">
+                میانگین: {{ avg_daily_spending|currency_format }} {{ current_currency }}/روز
+            </div>
+        </div>
+
+        <!-- 3. This Week Spending -->
+        <div class="p-4 md:p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 shadow-sm space-y-3">
+            <div class="flex justify-between items-center text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                <span>مخارج این هفته</span>
+                <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <div class="flex items-baseline gap-1">
+                <span class="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-white">
+                    {{ week_expenses|currency_format }}
+                </span>
+                <span class="text-xs text-zinc-400 font-normal">{{ current_currency }}</span>
+            </div>
+            <div class="text-[11px] text-zinc-400">
+                کل ماه: {{ month_expenses|currency_format }} {{ current_currency }}
+            </div>
+        </div>
+
+        <!-- 4. Monthly Net Balance -->
+        <div class="p-4 md:p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 shadow-sm space-y-3">
+            <div class="flex justify-between items-center text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                <span>تراز خالص این ماه</span>
+                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            </div>
+            <div class="flex items-baseline gap-1">
+                <span class="text-2xl md:text-3xl font-bold {% if net_balance >= 0 %}text-emerald-600 dark:text-emerald-400{% else %}text-rose-600 dark:text-rose-400{% endif %}">
+                    {% if net_balance >= 0 %}+{% endif %}{{ net_balance|currency_format }}
+                </span>
+                <span class="text-xs text-zinc-400 font-normal">{{ current_currency }}</span>
+            </div>
+            <div class="text-[11px] text-zinc-400">
+                ورودی: {{ month_income|currency_format }} • خروجی: {{ month_expenses|currency_format }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Smart Insights Strip -->
+    {% if insights %}
+    <div class="space-y-2">
+        <div class="flex items-center gap-1.5 text-xs font-bold text-zinc-400 uppercase tracking-wider px-1">
+            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            <span>هوشمند‌سازی و تحلیل وضعیت</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {% for ins in insights %}
+            <div class="p-3.5 rounded-xl border text-xs flex items-start gap-3 transition {% if ins.type == 'warning' %}bg-amber-500/10 border-amber-500/20 text-amber-900 dark:text-amber-200{% elif ins.type == 'positive' %}bg-emerald-500/10 border-emerald-500/20 text-emerald-900 dark:text-emerald-200{% else %}bg-indigo-500/10 border-indigo-500/20 text-indigo-900 dark:text-indigo-200{% endif %}">
+                <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div>
+                    <div class="font-semibold">{{ ins.title }}</div>
+                    <div class="opacity-90 mt-0.5">{{ ins.text }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Dual Columns: Today's Tasks & Recent Finances -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Today's Tasks Section -->
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h3 class="font-bold text-sm text-zinc-900 dark:text-white">برنامه‌های امروز</h3>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-medium">
+                        {{ today_tasks|length|to_persian_num }}
+                    </span>
+                </div>
+                <a href="{% url 'tasks:tasks' %}" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">
+                    مشاهده همه ←
+                </a>
+            </div>
+
+            <div id="tasks-container" class="space-y-2">
+                {% if today_tasks %}
+                    {% for task in today_tasks %}
+                        {% include 'tasks/partials/task_row.html' with task=task %}
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-10 text-zinc-400 text-xs">
+                        <p class="text-2xl mb-2">🎉</p>
+                        <p class="font-medium text-zinc-600 dark:text-zinc-300">هیچ وظیفه‌ای برای امروز باقی نمانده!</p>
+                        <p class="mt-1">می‌توانید استراحت کنید یا وظیفه جدیدی زمان‌بندی نمایید.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Finances Section -->
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h3 class="font-bold text-sm text-zinc-900 dark:text-white">تراکنش‌های اخیر</h3>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-medium">
+                        {{ recent_transactions|length|to_persian_num }} مورد
+                    </span>
+                </div>
+                <a href="{% url 'finance:overview' %}" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">
+                    دفتر کل مالی ←
+                </a>
+            </div>
+
+            <div id="transactions-container" class="divide-y divide-zinc-100 dark:divide-zinc-800">
+                {% if recent_transactions %}
+                    {% for tx in recent_transactions %}
+                        {% include 'finance/partials/transaction_row.html' with tx=tx %}
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-10 text-zinc-400 text-xs">
+                        <p class="text-2xl mb-2">💳</p>
+                        <p class="font-medium text-zinc-600 dark:text-zinc-300">هنوز تراکنشی ثبت نشده است.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

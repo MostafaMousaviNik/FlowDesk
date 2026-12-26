@@ -1,0 +1,55 @@
+{% load jalali_tags %}
+<div id="task-{{ task.id }}" class="group flex items-center justify-between p-3.5 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-800 rounded-2xl transition shadow-sm">
+    <div class="flex items-center gap-3.5 flex-1 min-w-0 pr-3">
+        <!-- Interactive Checkbox with Sub-second HTMX Swap -->
+        <input type="checkbox"
+               {% if task.status == 'completed' %}checked{% endif %}
+               hx-post="{% url 'tasks:toggle' task.id %}"
+               hx-target="#task-{{ task.id }}"
+               hx-swap="outerHTML"
+               class="w-5 h-5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-indigo-600 focus:ring-0 cursor-pointer transition">
+
+        <!-- Task Title & Meta -->
+        <div class="min-w-0 flex-1">
+            <div class="text-xs md:text-sm font-medium transition truncate {% if task.status == 'completed' %}line-through text-zinc-400 dark:text-zinc-500{% else %}text-zinc-900 dark:text-zinc-100{% endif %}">
+                {{ task.title }}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-zinc-400">
+                {% if task.category %}
+                <span class="font-semibold text-zinc-600 dark:text-zinc-400">{{ task.category.name }}</span>
+                <span>•</span>
+                {% endif %}
+                {% if task.due_date %}
+                <span class="flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    {{ task.due_date|to_jalali_date }} {% if task.due_time %}- {{ task.due_time|to_persian_num }}{% endif %}
+                </span>
+                {% endif %}
+                {% if task.is_recurring %}
+                <span class="flex items-center gap-1 text-indigo-500">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span>تکرار شونده</span>
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Priority & Delete Actions -->
+    <div class="flex items-center gap-2 shrink-0">
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border {{ task.priority|priority_theme }}">
+            {{ task.priority|priority_label }}
+        </span>
+
+        {% if not task.is_virtual %}
+        <button hx-post="{% url 'tasks:delete' task.id %}"
+                hx-target="#task-{{ task.id }}"
+                hx-swap="outerHTML swap:200ms"
+                hx-confirm="آیا از حذف این وظیفه اطمینان دارید؟"
+                class="opacity-0 group-hover:opacity-100 p-1.5 text-zinc-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
+                title="حذف وظیفه">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+        {% endif %}
+    </div>
+</div>

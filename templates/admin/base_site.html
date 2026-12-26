@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | مدیریت کنترل سنتر Pulse{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}" style="font-family: 'Vazirmatn', sans-serif; font-weight: 700; font-size: 1.15rem; display: flex; items-center: center; gap: 8px;">
+        <span style="background: #6366f1; color: white; padding: 2px 8px; border-radius: 8px;">P</span>
+        پنل مدیریت Pulse v2
+    </a>
+</h1>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    * {
+        font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    }
+    html[dir="rtl"] #header, html[dir="rtl"] #nav-sidebar, html[dir="rtl"] .module {
+        text-align: right;
+    }
+    #header {
+        background: #18181b;
+        color: #f4f4f5;
+        border-bottom: 1px solid #27272a;
+    }
+    .module h2, .module caption, .inline-group h2 {
+        background: #27272a;
+        color: #e4e4e7;
+    }
+    .button, input[type=submit], input[type=button], .submit-row input, a.button {
+        background: #6366f1;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+    .button:hover, input[type=submit]:hover {
+        background: #4f46e5;
+    }
+    div.breadcrumbs {
+        background: #27272a;
+        color: #a1a1aa;
+    }
+    div.breadcrumbs a {
+        color: #818cf8;
+    }
+</style>
+{% endblock %}

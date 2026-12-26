@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  pulse:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pulse_v2_app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=False
+      - SECRET_KEY=pulse-production-super-secret-key-928374982374
+      - ALLOWED_HOSTS=*
+      - VAPID_PUBLIC_KEY=BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckj0Ks2uhiACGeAz27_gl3vhOGIOKE
+      - VAPID_PRIVATE_KEY=YOUR_VAPID_PRIVATE_KEY
+      - VAPID_SUBJECT=mailto:admin@pulse.app
+    volumes:
+      - pulse_data:/app/data
+      - ./db.sqlite3:/app/db.sqlite3
+      - ./static:/app/static
+
+volumes:
+  pulse_data:

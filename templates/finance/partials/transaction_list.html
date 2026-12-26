@@ -1,0 +1,12 @@
+{% load jalali_tags %}
+<div id="transactions-container" class="divide-y divide-zinc-100 dark:divide-zinc-800">
+    {% if transactions %}
+        {% for tx in transactions %}
+            {% include 'finance/partials/transaction_row.html' with tx=tx %}
+        {% endfor %}
+    {% else %}
+        <div class="py-10 text-center text-zinc-400 text-xs">
+            💳 هیچ تراکنشی یافت نشد.
+        </div>
+    {% endif %}
+</div>
